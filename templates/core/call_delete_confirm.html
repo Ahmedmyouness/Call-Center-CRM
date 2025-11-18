@@ -1,0 +1,15 @@
+{% extends "core/base.html" %}
+{% block content %}
+<h3 class="mb-4">تأكيد حذف المكالمة / التبرع</h3>
+<p>هل أنت متأكد من حذف السجل التالي؟</p>
+<ul>
+  <li>المتبرع: {{ record.donor.name }} ({{ record.donor.phone }})</li>
+  <li>التاريخ: {{ record.date }}</li>
+  <li>القيمة: {{ record.amount }}</li>
+</ul>
+<form method="post">
+  {% csrf_token %}
+  <button class="btn btn-danger">حذف</button>
+  <a href="{% url 'call_list' %}" class="btn btn-secondary">إلغاء</a>
+</form>
+{% endblock %}

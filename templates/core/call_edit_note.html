@@ -1,0 +1,24 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    تعديل ملاحظات المكالمة رقم {{ call.id }}
+  </div>
+  <div class="card-body">
+    <form method="post">
+      {% csrf_token %}
+
+      <div class="mb-3">
+        <label class="form-label">الملاحظات</label>
+        <textarea name="notes" class="form-control" rows="5">
+{{ call.notes }}
+        </textarea>
+      </div>
+
+      <button type="submit" class="btn btn-primary">حفظ</button>
+      <a href="{% url 'call_list' %}" class="btn btn-secondary">رجوع</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,137 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h3 class="mb-1">نسبة التبرعات</h3>
+    <p class="text-muted mb-0">تقرير أداء المكالمات والتبرعات خلال شهر محدد</p>
+  </div>
+</div>
+
+<form method="get" class="card shadow-sm mb-4 p-3">
+  <div class="row g-3 align-items-end">
+
+    <div class="col-md-2">
+      <label class="form-label">الشهر</label>
+      <input type="number" name="month" class="form-control"
+             value="{{ month }}" min="1" max="12">
+    </div>
+
+    <div class="col-md-2">
+      <label class="form-label">السنة</label>
+      <input type="number" name="year" class="form-control"
+             value="{{ year }}">
+    </div>
+
+    {% if users %}
+    <div class="col-md-3">
+      <label class="form-label">المستخدم</label>
+      <select name="user" class="form-select">
+        <option value="">الكل</option>
+        {% for u in users %}
+        <option value="{{ u.id }}" {% if selected_user_id == u.id %}selected{% endif %}>
+          {{ u.username }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+    {% endif %}
+
+    <div class="col-md-5 d-flex align-items-end justify-content-end gap-2">
+      <button class="btn btn-primary">عرض</button>
+
+      {# يظهر للأدمن دائمًا على صفحة stats #}
+      {% if user.is_authenticated and user.profile.role == "ADMIN" %}
+      <a class="btn btn-success"
+         href="{% url 'export_monthly_report_excel' %}?month={{ month }}&year={{ year }}{% if selected_user_id %}&user={{ selected_user_id }}{% endif %}">
+        تصدير تقرير شهري (Excel)
+      </a>
+      {% endif %}
+    </div>
+
+  </div>
+</form>
+
+<div class="row">
+  <div class="col-md-3 mb-3">
+    <div class="card text-center shadow-sm">
+      <div class="card-body">
+        <h6>إجمالي المكالمات</h6>
+        <h3>{{ total_calls }}</h3>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-3 mb-3">
+    <div class="card text-center shadow-sm">
+      <div class="card-body">
+        <h6>عدد التبرعات</h6>
+        <h3>{{ total_donations }}</h3>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-3 mb-3">
+    <div class="card text-center shadow-sm">
+      <div class="card-body">
+        <h6>نسبة التبرعات</h6>
+        <h3>{{ donation_rate }} %</h3>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-3 mb-3">
+    <div class="card text-center shadow-sm">
+      <div class="card-body">
+        <h6>إجمالي المبالغ</h6>
+        <h3>{{ total_amount }}</h3>
+      </div>
+    </div>
+  </div>
+</div>
+
+{# جدول أداء الموظفين للأدمن فقط #}
+{% if user.is_authenticated and user.profile.role == "ADMIN" %}
+<div class="card mt-4 shadow-sm">
+  <div class="card-body">
+    <h5 class="mb-3">أداء الموظفين في هذا الشهر</h5>
+    <div class="table-responsive">
+      <table class="table table-striped table-hover align-middle">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>اسم الموظف</th>
+            <th>إجمالي المكالمات</th>
+            <th>عدد التبرعات</th>
+            <th>إجمالي المبالغ</th>
+            <th>نسبة التبرعات (%)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if users_stats %}
+            {% for row in users_stats %}
+            <tr>
+              <td>{{ forloop.counter }}</td>
+              <td>{{ row.username }}</td>
+              <td>{{ row.total_calls }}</td>
+              <td>{{ row.total_donations }}</td>
+              <td>{{ row.total_amount }}</td>
+              <td>{{ row.donation_rate }}</td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="6" class="text-center text-muted">
+                لا توجد بيانات لهذا الشهر.
+              </td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

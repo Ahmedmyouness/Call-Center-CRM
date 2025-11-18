@@ -1,0 +1,44 @@
+{% extends "core/base.html" %}
+{% block content %}
+<h3 class="mb-4">إدارة المستخدمين</h3>
+
+<a href="{% url 'user_create' %}" class="btn btn-primary mb-3">إضافة مستخدم جديد</a>
+
+<table class="table table-striped">
+  <thead>
+    <tr>
+      <th>اسم المستخدم</th>
+      <th>الاسم</th>
+      <th>الدور</th>
+      <th>الإيميل</th>
+      <th>إجراءات</th>  <!-- 👈 عمود جديد -->
+    </tr>
+  </thead>
+  <tbody>
+    {% for u in users %}
+      <tr>
+        <td>{{ u.username }}</td>
+        <td>{{ u.get_full_name }}</td>
+        <td>
+          {% if u.is_superuser or u.profile.role == "ADMIN" %}
+            حساب رئيسي
+          {% else %}
+            حساب فرعي
+          {% endif %}
+        </td>
+        <td>
+          <a href="mailto:{{ u.email }}" class="text-decoration-none">
+            {{ u.email }}
+          </a>
+        </td>
+        <td>
+          <a href="{% url 'user_edit' u.id %}"
+             class="btn btn-sm btn-outline-primary">
+            تعديل
+          </a>
+        </td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

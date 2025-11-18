@@ -1,0 +1,71 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+
+  <div class="card shadow-sm">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h5 class="mb-0">تعديل حساب المستخدم: {{ user_obj.username }}</h5>
+      <span class="text-muted small">
+        ID: {{ user_obj.id }}
+      </span>
+    </div>
+
+    <div class="card-body">
+      <form method="post" class="row g-3">
+        {% csrf_token %}
+
+        <!-- اسم المستخدم -->
+        <div class="col-md-6">
+          <label class="form-label">اسم المستخدم</label>
+          {{ form.username }}
+        </div>
+
+        <!-- الاسم الأول -->
+        <div class="col-md-6">
+          <label class="form-label">الاسم الأول</label>
+          {{ form.first_name }}
+        </div>
+
+        <!-- الاسم الأخير -->
+        <div class="col-md-6">
+          <label class="form-label">الاسم الأخير</label>
+          {{ form.last_name }}
+        </div>
+
+        <!-- البريد الإلكتروني -->
+        <div class="col-md-6">
+          <label class="form-label">البريد الإلكتروني</label>
+          {{ form.email }}
+        </div>
+
+        <!-- نوع الحساب (رئيسي / فرعي) -->
+        <div class="col-md-6">
+          <label class="form-label">نوع الحساب</label>
+          <select name="role" class="form-select">
+            <option value="ADMIN"
+                    {% if profile.role == "ADMIN" %}selected{% endif %}>
+              حساب رئيسي
+            </option>
+            <option value="AGENT"
+                    {% if profile.role == "AGENT" %}selected{% endif %}>
+              حساب فرعي
+            </option>
+          </select>
+        </div>
+
+        <div class="col-12 mt-4">
+          <button type="submit" class="btn btn-primary">
+            حفظ التعديلات
+          </button>
+          <a href="{% url 'user_list' %}" class="btn btn-secondary ms-2">
+            رجوع لقائمة المستخدمين
+          </a>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

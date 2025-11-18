@@ -1,0 +1,181 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h3 class="mb-1">بحث برقم/اسم المتبرّع</h3>
+    <p class="text-muted mb-0">ابحث برقم التليفون أو اسم المتبرّع لعرض تاريخ التبرعات والمكالمات</p>
+  </div>
+</div>
+
+<form method="get" class="card shadow-sm mb-4 p-3">
+  <div class="row g-2 align-items-center">
+    <div class="col-md-8">
+      <input type="text"
+             name="phone"
+             class="form-control"
+             placeholder="اكتب رقم التليفون أو اسم المتبرّع"
+             value="{{ query }}">
+    </div>
+    <div class="col-md-2">
+      <button class="btn btn-primary w-100">بحث</button>
+    </div>
+  </div>
+</form>
+
+
+{% if donors and not donor %}
+  <div class="card shadow-sm mb-4">
+    <div class="card-body">
+      <h5 class="mb-3">نتائج البحث ({{ donors|length }})</h5>
+      <p class="text-muted">
+        يوجد أكثر من متبرّع يحمل نفس الاسم/جزء من الاسم أو رقم مشابه. اختر المتبرّع المناسب:
+      </p>
+
+      <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+          <thead>
+            <tr>
+              <th>الاسم</th>
+              <th>رقم التليفون</th>
+              <th>العنوان</th>
+              <th>إجمالي المكالمات</th>
+              <th>تفاصيل</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for d in donors %}
+            <tr>
+              <td>{{ d.name }}</td>
+              <td>{{ d.phone }}</td>
+              <td>{{ d.address|default:"-" }}</td>
+              <td>{{ d.calls.count }}</td>
+              <td>
+                {# لو عندك صفحة donor_detail استخدمها، لو لأ خليه يبحث بالتليفون مباشرة #}
+                <a href="{% url 'donor_detail' d.id %}" class="btn btn-sm btn-outline-primary">
+                  عرض الملف
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+
+{% elif donor %}
+
+  <div class="row mb-4 g-3">
+    <div class="col-md-8">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="mb-3">بيانات المتبرّع</h5>
+          <p class="mb-1"><strong>الاسم:</strong> {{ donor.name }}</p>
+          <p class="mb-1"><strong>رقم التليفون:</strong> {{ donor.phone }}</p>
+          <p class="mb-0"><strong>العنوان:</strong> {{ donor.address|default:"-" }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4 d-flex flex-column gap-2">
+
+  <a class="btn btn-success w-100"
+     href="https://wa.me/2{{ donor.phone|cut:' '|cut:'+' }}"
+     target="_blank">
+    تواصل عبر واتساب
+  </a>
+
+  <a class="btn btn-outline-secondary w-100"
+     href="{% url 'donor_report_pdf' donor.id %}">
+    طباعة تقرير المتبرّع (PDF)
+  </a>
+
+</div>
+
+      <a class="btn btn-outline-secondary w-100"
+         href="{% url 'donor_report_pdf' donor.id %}">
+        طباعة تقرير المتبرّع (PDF)
+      </a>
+    </div>
+  </div>
+
+  <div class="row mb-4">
+    <div class="col-md-4 mb-3">
+      <div class="card text-center shadow-sm">
+        <div class="card-body">
+          <h6>إجمالي المكالمات</h6>
+          <h3>{{ total_calls }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4 mb-3">
+      <div class="card text-center shadow-sm">
+        <div class="card-body">
+          <h6>عدد التبرعات</h6>
+          <h3>{{ total_donations }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4 mb-3">
+      <div class="card text-center shadow-sm">
+        <div class="card-body">
+          <h6>إجمالي المبالغ المتبرَّع بها</h6>
+          <h3>{{ total_amount }}</h3>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <h5 class="mb-3">تاريخ التبرعات / المكالمات</h5>
+      <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+          <thead>
+            <tr>
+              <th>التاريخ</th>
+              <th>قيمة التبرع</th>
+              <th>نوع التبرع</th>
+              <th>رقم الإيصال</th>
+              <th>ملاحظات</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for rec in calls %}
+            <tr>
+              <td>{{ rec.date }}</td>
+              <td>{{ rec.amount }}</td>
+              <td>{{ rec.get_donation_type_display }}</td>
+              <td>{{ rec.receipt_number }}</td>
+              <td>
+                {% if rec.notes %}
+                  <span title="{{ rec.notes }}">{{ rec.notes|truncatechars:40 }}</span>
+                {% else %}
+                  -
+                {% endif %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="5" class="text-center">لا توجد مكالمات/تبرعات مسجلة لهذا المتبرّع</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+{# =======================
+   3) لو مفيش نتائج خالص
+   ======================= #}
+{% elif query %}
+  <div class="alert alert-warning">
+    لا يوجد متبرّع مطابق للبيانات التي أدخلتها.
+  </div>
+{% endif %}
+
+{% endblock %}

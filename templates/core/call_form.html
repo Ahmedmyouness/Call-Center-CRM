@@ -1,0 +1,128 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+  <div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h5 class="mb-0">
+        {% if call %}تعديل مكالمة{% else %}إضافة مكالمة جديدة{% endif %}
+      </h5>
+    </div>
+
+    <div class="card-body">
+      <form method="post" action="">
+        {% csrf_token %}
+
+        <!-- صف 1: بيانات المتبرع الأساسية -->
+        <div class="row mb-3">
+          <div class="col-md-4">
+            <label class="form-label">اسم المتبرع</label>
+            <input type="text" name="name" class="form-control"
+                   value="{{ call.donor.name|default_if_none:'' }}">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">رقم التليفون</label>
+            <input type="text" name="phone" class="form-control"
+                   value="{{ call.donor.phone|default_if_none:'' }}">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">العنوان</label>
+            <input type="text" name="address" class="form-control"
+                   value="{{ call.donor.address|default_if_none:'' }}">
+          </div>
+        </div>
+
+        <!-- صف 2: بيانات المكالمة / التبرع -->
+        <div class="row mb-3">
+          <div class="col-md-3">
+            <label class="form-label">تاريخ الاتصال</label>
+            <input type="date" name="date" class="form-control"
+                   value="{{ call.date|date:'Y-m-d' }}">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">قيمة التبرع</label>
+            <input type="number" name="amount" class="form-control" step="0.01" min="0"
+                   value="{{ call.amount|default_if_none:0 }}">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">نوع التبرع</label>
+            <select name="donation_type" class="form-select">
+              <option value="">بدون</option>
+              <option value="CASH"   {% if call.donation_type == 'CASH' %}selected{% endif %}>نقدي</option>
+              <option value="IN_KIND"{% if call.donation_type == 'IN_KIND' %}selected{% endif %}>عيني</option>
+            </select>
+          </div>
+          <div class="col-md-3 d-flex align-items-end">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="is_donation"
+                     id="id_is_donation"
+                     {% if call.is_donation %}checked{% endif %}>
+              <label class="form-check-label" for="id_is_donation">
+                تبرع تم؟
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- صف 3: رقم الإيصال + ملاحظات -->
+        <div class="row mb-3">
+          <div class="col-md-4">
+            <label class="form-label">رقم الإيصال</label>
+            <input type="text" name="receipt_number" class="form-control"
+                   value="{{ call.receipt_number|default_if_none:'' }}">
+          </div>
+          <div class="col-md-8">
+            <label class="form-label">ملاحظات</label>
+            <textarea name="notes" rows="2" class="form-control">{{ call.notes }}</textarea>
+          </div>
+        </div>
+
+        <!-- 🔔 جزء التذكير بالمتابعة -->
+        <hr>
+        <h6 class="mb-3">
+          <span class="me-1">🔔</span>تذكير المتابعة
+        </h6>
+
+        <div class="row mb-3">
+          <div class="col-md-3">
+            <label class="form-label">تاريخ المتابعة</label>
+            <input type="date" name="follow_up_date" class="form-control"
+                   value="{{ call.follow_up_date|date:'Y-m-d' }}">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">وقت المتابعة</label>
+            <input type="time" name="follow_up_time" class="form-control"
+                   value="{{ call.follow_up_time|default_if_none:'' }}">
+          </div>
+          <div class="col-md-3 d-flex align-items-end">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="follow_up_done"
+                     id="id_follow_up_done"
+                     {% if call.follow_up_done %}checked{% endif %}>
+              <label class="form-check-label" for="id_follow_up_done">
+                تمت المتابعة؟
+              </label>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">ملاحظة التذكير</label>
+            <input type="text" name="follow_up_note" class="form-control"
+                   value="{{ call.follow_up_note|default_if_none:'' }}">
+          </div>
+        </div>
+
+        <!-- أزرار الحفظ / الإلغاء -->
+        <div class="d-flex justify-content-between mt-4">
+          <a href="{% url 'call_list' %}" class="btn btn-secondary">
+            إلغاء
+          </a>
+          <button type="submit" class="btn btn-primary">
+            حفظ
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

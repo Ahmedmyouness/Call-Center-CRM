@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    @font-face {
+      font-family: "Cairo";
+      src: url("file:///{{ font_path }}") format("truetype");
+    }
+
+    body {
+      font-family: "Cairo";
+      direction: rtl;
+      text-align: right;
+      font-size: 12px;
+    }
+
+    h1, h2, h3, h4, h5 {
+      font-family: "Cairo";
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 15px;
+    }
+
+    .info-box {
+      border: 1px solid #333;
+      padding: 8px;
+      margin-bottom: 10px;
+    }
+
+    .summary-box {
+      border: 1px solid #333;
+      padding: 8px;
+      margin-top: 5px;
+      margin-bottom: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    th, td {
+      border: 1px solid #333;
+      padding: 4px;
+      font-size: 11px;
+    }
+
+    th {
+      background-color: #f0f0f0;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h2>تقرير المتبرع</h2>
+  </div>
+
+  <div class="info-box">
+    <p><strong>الاسم:</strong> {{ donor.name }}</p>
+    <p><strong>رقم التليفون:</strong> {{ donor.phone }}</p>
+    <p><strong>العنوان:</strong> {{ donor.address|default:"-" }}</p>
+  </div>
+
+  <div class="summary-box">
+    <p><strong>عدد المكالمات:</strong> {{ total_calls }}</p>
+    <p><strong>عدد التبرعات:</strong> {{ total_donations }}</p>
+    <p><strong>إجمالي المبالغ:</strong> {{ total_amount }}</p>
+  </div>
+
+  <h4>تفاصيل المكالمات / التبرعات</h4>
+
+  <table>
+    <thead>
+      <tr>
+        <th>التاريخ</th>
+        <th>قيمة التبرع</th>
+        <th>تبرع؟</th>
+        <th>نوع التبرع</th>
+        <th>رقم الإيصال</th>
+        <th>ملاحظات</th>
+        <th>المستخدم</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for rec in calls %}
+      <tr>
+        <td>{{ rec.date }}</td>
+        <td>{{ rec.amount }}</td>
+        <td>{% if rec.is_donation %}✔{% else %}✖{% endif %}</td>
+        <td>{{ rec.get_donation_type_display }}</td>
+        <td>{{ rec.receipt_number }}</td>
+        <td>{{ rec.notes|default:"-" }}</td>
+        <td>{{ rec.created_by.username }}</td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="7" style="text-align: center;">لا توجد بيانات</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+</body>
+</html>

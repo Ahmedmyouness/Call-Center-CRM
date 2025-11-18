@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Virtual env
+venv/
+env/
+
+# Django DB
+db.sqlite3
+
+# Secret keys
+.env
+
+# Static + Media (generated)
+staticfiles/
+media/
+
+# PyInstaller build files
+build/
+dist/
+*.spec
+
+# VSCode
+.vscode/
+
+# Windows
+Thumbs.db

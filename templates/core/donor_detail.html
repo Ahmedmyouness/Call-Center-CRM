@@ -1,0 +1,88 @@
+{% extends "core/base.html" %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h3 class="mb-1">بيانات المتبرع</h3>
+    <p class="text-muted mb-0">تفاصيل المتبرع وسجل التبرعات / المكالمات</p>
+  </div>
+  <div class="d-flex gap-2">
+    {% if donor %}
+      <a href="{% url 'donor_report_pdf' donor.id %}" class="btn btn-outline-secondary">
+        طباعة تقرير المتبرع (PDF)
+      </a>
+      <a href="https://wa.me/{{ donor.phone|default:''|cut:' ' }}" target="_blank"
+         class="btn btn-success">
+        تواصل عبر واتساب
+      </a>
+    {% endif %}
+    <button type="button" class="btn btn-light border" onclick="history.back()">رجوع</button>
+  </div>
+</div>
+
+{% if donor %}
+<div class="row mb-4">
+  <div class="col-md-6 mb-3">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5 class="mb-3">{{ donor.name }}</h5>
+        <p class="mb-1"><strong>رقم التليفون:</strong> {{ donor.phone }}</p>
+        <p class="mb-0"><strong>العنوان:</strong> {{ donor.address|default:"-" }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6 mb-3">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h6 class="mb-2">إحصائيات المتبرع</h6>
+        <p class="mb-1"><strong>عدد المكالمات:</strong> {{ total_calls|default:0 }}</p>
+        <p class="mb-1"><strong>عدد التبرعات:</strong> {{ total_donations|default:0 }}</p>
+        <p class="mb-0"><strong>إجمالي التبرعات:</strong> {{ total_amount|default:"0.00" }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    <h5 class="mb-3">تاريخ التبرعات / المكالمات</h5>
+
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead>
+          <tr>
+            <th>التاريخ</th>
+            <th>قيمة التبرع</th>
+            <th>تبرع تم؟</th>
+            <th>نوع التبرع</th>
+            <th>رقم الإيصال</th>
+            <th>ملاحظات</th>
+            <th>المستخدم</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for rec in calls %}
+          <tr>
+            <td>{{ rec.date }}</td>
+            <td>{{ rec.amount }}</td>
+            <td>{% if rec.is_donation %}نعم{% else %}لا{% endif %}</td>
+            <td>{{ rec.get_donation_type_display }}</td>
+            <td>{{ rec.receipt_number }}</td>
+            <td>{{ rec.notes|default:"-" }}</td>
+            <td>{{ rec.created_by.username }}</td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="7" class="text-center">لا توجد مكالمات / تبرعات مسجلة لهذا المتبرع.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}

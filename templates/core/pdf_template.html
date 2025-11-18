@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+
+<style>
+
+  /* ====== الخط العربي ====== */
+  @font-face {
+      font-family: "CairoArabic";
+      src: url("{{ font_url }}");
+  }
+
+  body {
+      font-family: "CairoArabic";
+      direction: rtl;
+      text-align: right;
+      font-size: 13px;
+      margin: 0;
+      padding: 0;
+  }
+
+  /* ====== الهيدر ====== */
+  .header {
+      text-align: center;
+      padding: 10px 0;
+      background: #0a7c5f;   /* أخضر Sanad */
+      color: #fff;
+      border-bottom: 2px solid #05543f;
+  }
+
+  .header img {
+      height: 55px;
+      margin-bottom: 5px;
+  }
+
+  .title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: bold;
+  }
+
+  /* ====== الجدول ====== */
+  table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+  }
+
+  th {
+      background: #e9ecef;
+      padding: 8px;
+      font-size: 12px;
+      border: 1px solid #999;
+      font-weight: bold;
+      text-align: center;
+  }
+
+  td {
+      padding: 6px 8px;
+      border: 1px solid #999;
+      font-size: 11px;
+  }
+
+  tr:nth-child(even) {
+      background: #f7f7f7;
+  }
+
+</style>
+</head>
+
+<body>
+
+<!-- ====== الهيدر ====== -->
+<div class="header">
+    {% if logo_url %}
+        <img src="{{ logo_url }}" alt="Sanad Logo">
+    {% endif %}
+    <h1 class="title">تقرير المكالمات والتبرعات</h1>
+</div>
+
+<br>
+
+<!-- ====== الجدول ====== -->
+<table>
+  <thead>
+    <tr>
+      <th>التاريخ</th>
+      <th>المتبرع</th>
+      <th>رقم الهاتف</th>
+      <th>العنوان</th>
+      <th>القيمة</th>
+      <th>تبرع؟</th>
+      <th>نوع التبرع</th>
+      <th>الإيصال</th>
+      <th>ملاحظات</th>
+      <th>المستخدم</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    {% for r in records %}
+    <tr>
+      <td>{{ r.date }}</td>
+      <td>{{ r.donor.name }}</td>
+      <td>{{ r.donor.phone }}</td>
+      <td>{{ r.donor.address|default:"-" }}</td>
+      <td>{{ r.amount }}</td>
+
+      <!-- ✔ أو ✖ -->
+      <td>
+        {% if r.is_donation %}
+          ✔
+        {% else %}
+          ✖
+        {% endif %}
+      </td>
+
+      <td>{{ r.get_donation_type_display|default:"-" }}</td>
+      <td>{{ r.receipt_number|default:"-" }}</td>
+      <td>{{ r.notes|default:"-" }}</td>
+      <td>{{ r.created_by.username }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+</body>
+</html>

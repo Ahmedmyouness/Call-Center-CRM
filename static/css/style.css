@@ -1,0 +1,117 @@
+/* خلفية خفيفة محترفة */
+.app-body {
+    background: radial-gradient(circle at top, #1e293b 0, #020617 35%, #020617 100%);
+    min-height: 100vh;
+}
+
+/* شريط التنقل */
+.app-navbar {
+    background: linear-gradient(90deg, #0f172a, #1e293b);
+}
+
+/* اللوجو */
+.brand-logo {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+}
+
+.brand-title {
+    font-weight: 700;
+    font-size: 1.1rem;
+    line-height: 1.1;
+}
+
+.brand-subtitle {
+    font-size: 0.7rem;
+    opacity: 0.8;
+}
+
+/* اسم المستخدم */
+.user-name {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #e5e7eb;
+}
+
+.user-role {
+    font-size: 0.75rem;
+    color: #9ca3af;
+}
+
+/* الكارد الرئيسي */
+.app-container {
+    margin-top: 20px;
+    margin-bottom: 40px;
+}
+
+.app-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 20px 24px;
+}
+
+/* تحسين شكل العناوين */
+.app-card h3,
+.app-card h4 {
+    font-weight: 700;
+    color: #0f172a;
+}
+
+/* جداول أنضف */
+.table {
+    font-size: 0.85rem;
+}
+
+.table thead {
+    background-color: #f1f5f9;
+}
+
+.table thead th {
+    border-bottom: none;
+}
+
+/* أزرار لطيفة */
+.btn-primary {
+    background-color: #2563eb;
+    border-color: #2563eb;
+}
+
+.btn-primary:hover {
+    background-color: #1d4ed8;
+    border-color: #1d4ed8;
+}
+
+.btn-success {
+    background-color: #16a34a;
+    border-color: #16a34a;
+}
+
+.btn-success:hover {
+    background-color: #15803d;
+    border-color: #15803d;
+}
+
+/* روابط المنيو */
+.app-menu .nav-link {
+    font-size: 0.9rem;
+    padding-inline: 10px;
+    color: #e5e7eb;
+}
+
+.app-menu .nav-link:hover,
+.app-menu .nav-link.active {
+    color: #ffffff;
+    text-decoration: underline;
+}
+
+/* موبايل */
+@media (max-width: 768px) {
+    .app-card {
+        padding: 16px 14px;
+    }
+
+    .brand-subtitle {
+        display: none;
+    }
+}

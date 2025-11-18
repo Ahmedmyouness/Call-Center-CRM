@@ -1,0 +1,229 @@
+{% load static %}
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8">
+    <title>Sanad System</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Bootstrap CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet">
+
+    <style>
+      body {
+        background-color: #f5f6fa;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+
+      /* ألوان براند Sanad */
+      :root {
+        --sanad-main: #198754;   /* أخضر أساسي */
+        --sanad-dark: #145c39;   /* أخضر غامق للنافبار */
+        --sanad-light: #e8f6f0;  /* خلفيات فاتحة */
+      }
+
+      .navbar {
+        background: var(--sanad-dark) !important;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      }
+
+      .navbar-brand {
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        color: #ffffff !important;
+      }
+
+      .navbar-brand img {
+        height: 32px;
+        width: 32px;
+        object-fit: contain;
+        border-radius: 4px;
+        background: #ffffff;
+        padding: 2px 4px;
+      }
+
+      .nav-link {
+        color: #f8f9fa !important;
+      }
+      .nav-link:hover {
+        color: #ffffff !important;
+        text-decoration: underline;
+      }
+      .nav-link.active {
+        font-weight: 600;
+        border-bottom: 2px solid #0d6efd;
+      }
+
+      .container {
+        max-width: 1200px;
+      }
+
+      .logout-btn {
+        background: none;
+        border: none;
+        padding: 0;
+        margin: 0;
+        color: #f8f9fa;
+        text-decoration: none;
+        font-size: 1rem;
+        cursor: pointer;
+      }
+      .logout-btn:hover {
+        text-decoration: underline;
+      }
+
+      /* خلفية خفيفة للصفحات */
+      main.page-content {
+        background: #ffffff;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        margin-bottom: 30px;
+      }
+    </style>
+  </head>
+
+  <body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark mb-4">
+      <div class="container-fluid">
+
+        <!-- لوجو + اسم النظام -->
+        <a class="navbar-brand" href="{% url 'dashboard' %}">
+          <img src="{% static 'img/logo_Sanad.png' %}" alt="Sanad Logo">
+          <span>Sanad System</span>
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#mainNavbar">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNavbar">
+
+          <!-- الروابط الأساسية -->
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+            {% if user.is_authenticated %}
+
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'dashboard' %}">لوحة التحكم</a>
+              </li>
+
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'reminder_list' %}">التذكيرات</a>
+              </li>
+
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'call_list' %}">سجل المكالمات</a>
+              </li>
+
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'call_create' %}">إضافة مكالمة</a>
+              </li>
+
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'donor_search' %}">بحث متبرع</a>
+              </li>
+
+              {% if user.is_superuser or user.profile.role == "ADMIN" %}
+                <li class="nav-item">
+                  <a class="nav-link" href="{% url 'stats' %}">نسبة التبرعات</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="{% url 'user_list' %}">المستخدمون</a>
+                </li>
+              {% endif %}
+
+            {% endif %}
+          </ul>
+
+          <!-- يمين النافبار -->
+          <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+            {% if user.is_authenticated %}
+              <li class="nav-item d-flex align-items-center">
+                <span class="navbar-text me-2 text-white">
+                  {{ user.username }}
+                </span>
+
+                {% if user.is_superuser or user.profile.role == "ADMIN" %}
+                  <span class="badge bg-success me-3">حساب رئيسي</span>
+                {% else %}
+                  <span class="badge bg-secondary me-3">حساب فرعي</span>
+                {% endif %}
+              </li>
+
+              <li class="nav-item">
+                <form method="POST" action="{% url 'logout' %}">
+                  {% csrf_token %}
+                  <button type="submit" class="logout-btn nav-link">
+                    تسجيل الخروج
+                  </button>
+                </form>
+              </li>
+
+            {% else %}
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'login' %}">تسجيل الدخول</a>
+              </li>
+            {% endif %}
+          </ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <div class="container">
+      <main class="page-content">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js">
+    </script>
+
+    {# 🔔 Popup + صوت التذكير (لو فيه تذكير) #}
+    {% if reminder_message %}
+      <!-- ملف الصوت -->
+      <audio id="reminderSound"
+             src="{% static 'sounds/mixkit-arabian-mystery-harp-notification-2489.wav' %}"
+             preload="auto"></audio>
+
+      <!-- Toast بسيط تحت يمين -->
+      <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1080;">
+        <div id="reminderToast" class="toast show bg-light border border-success" role="alert">
+          <div class="toast-header">
+            <strong class="me-auto text-success">🔔 تذكير اليوم</strong>
+            <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+          </div>
+          <div class="toast-body">
+            <div class="mb-2">
+              {{ reminder_message }}
+            </div>
+            <button class="btn btn-sm btn-success" onclick="playReminderSound()">
+              تشغيل صوت التذكير
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <script>
+        function playReminderSound() {
+          const audio = document.getElementById('reminderSound');
+          if (audio) {
+            audio.currentTime = 0;
+            audio.play().catch(function (err) {
+              console.log("Autoplay blocked:", err);
+            });
+          }
+        }
+      </script>
+    {% endif %}
+  </body>
+</html>

@@ -1,0 +1,99 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>تسجيل الدخول - Sanad System</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #e8f6f0;
+            font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        }
+
+        .login-card {
+            max-width: 420px;
+            margin: 60px auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .login-logo {
+            width: 80px;
+            margin-bottom: 15px;
+        }
+
+        .eye-btn {
+            position: absolute;
+            right: 10px;
+            top: 8px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .password-wrapper {
+            position: relative;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="login-card">
+
+    <img src="{% static 'img/logo_Sanad.png' %}" class="login-logo" alt="Sanad Logo">
+
+    <h3 class="mb-1">Sanad Call Center</h3>
+    <p class="text-muted mb-4">تسجيل الدخول لإدارة المكالمات والتبرعات</p>
+
+    {% if login_error %}
+    <div class="alert alert-danger py-2">
+    {{ login_error }}
+    </div>
+    {% endif %}
+
+    <form method="POST" action="{% url 'login' %}">
+        {% csrf_token %}
+
+        <div class="mb-3 text-start">
+            <label class="form-label">اسم المستخدم</label>
+            <input type="text" name="username" class="form-control" required autofocus>
+        </div>
+
+        <div class="mb-3 text-start password-wrapper">
+            <label class="form-label">كلمة المرور</label>
+            <input type="password" name="password" id="passwordInput" class="form-control" required>
+
+            <!-- زر العين -->
+            <span class="eye-btn" onclick="togglePassword()">
+                👁️
+            </span>
+        </div>
+
+        <!-- Remember Me -->
+        <div class="form-check text-start mb-3">
+            <input class="form-check-input" type="checkbox" name="remember_me" id="rememberCheck">
+            <label class="form-check-label" for="rememberCheck">
+                تذكرني
+            </label>
+        </div>
+
+        <button class="btn btn-success w-100" type="submit">دخول</button>
+
+    </form>
+</div>
+
+<script>
+function togglePassword() {
+    const field = document.getElementById("passwordInput");
+    field.type = field.type === "password" ? "text" : "password";
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,91 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">تذكيرات اليوم – {{ today|date:"Y-m-d" }}</h3>
+</div>
+
+{% if reminders %}
+  <div class="alert alert-warning d-flex align-items-center" role="alert">
+    <span class="me-2">
+      لديك {{ reminders|length }} تذكير/تذكيرات لمتابعة المتبرعين اليوم.
+    </span>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-striped table-hover align-middle">
+      <thead>
+        <tr>
+          <th>المتبرع</th>
+          <th>رقم التليفون</th>
+          <th>تاريخ المتابعة</th>
+          <th>ملاحظة التذكير</th>
+          <th>المستخدم</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in reminders %}
+        <tr>
+          <td>{{ r.donor.name }}</td>
+          <td>{{ r.donor.phone }}</td>
+          <td>{{ r.follow_up_date }}</td>
+          <td>{{ r.follow_up_note|default:"-" }}</td>
+          <td>{{ r.created_by.username }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="alert alert-success">
+    لا توجد تذكيرات للمتابعة اليوم. 🌿
+  </div>
+{% endif %}
+
+{# ====== جزء الصوت ====== #}
+{% if has_reminders %}
+  <!-- ملف الصوت -->
+  <audio id="reminder-audio"
+         src="{% static 'sound/mixkit-arabian-mystery-harp-notification-2489.wav' %}"
+         preload="auto">
+  </audio>
+
+  <!-- رسالة في حالة المتصفح منع الـ auto-play -->
+  <div id="sound-notice" class="alert alert-info mt-3" style="display:none;">
+    هناك تذكيرات اليوم ✅
+    اضغط
+    <button id="play-sound-btn" type="button" class="btn btn-sm btn-success ms-1">
+      تشغيل التنبيه
+    </button>
+    لسماع صوت التذكير.
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const audio  = document.getElementById("reminder-audio");
+      const notice = document.getElementById("sound-notice");
+      const btn    = document.getElementById("play-sound-btn");
+
+      if (!audio) return;
+
+      // نحاول نشغل الصوت تلقائيًا
+      audio.play().catch(function () {
+        // لو المتصفح منعه نظهر رسالة وزر التشغيل
+        if (notice) {
+          notice.style.display = "block";
+        }
+      });
+
+      // في حالة المستخدم ضغط على الزر
+      if (btn) {
+        btn.addEventListener("click", function () {
+          audio.play();
+        });
+      }
+    });
+  </script>
+{% endif %}
+
+{% endblock %}

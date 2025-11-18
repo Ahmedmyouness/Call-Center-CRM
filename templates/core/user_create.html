@@ -1,0 +1,78 @@
+{% extends "core/base.html" %}
+{% block content %}
+
+<h3 class="mb-4 text-center">إضافة مستخدم جديد</h3>
+
+<div class="row">
+  <div class="col-lg-8 col-md-10 mx-auto">
+    <div class="card shadow-sm">
+      <div class="card-body">
+
+        {% if form.errors %}
+          <div class="alert alert-danger">
+            يوجد أخطاء في البيانات المدخلة، برجاء المراجعة (خاصة كلمة المرور).
+          </div>
+        {% endif %}
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+
+          <!-- الصف الأول: اسم المستخدم / الاسم الأول / الاسم الأخير -->
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label class="form-label">اسم المستخدم</label>
+              {{ form.username }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">الاسم الأول</label>
+              {{ form.first_name }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">الاسم الأخير</label>
+              {{ form.last_name }}
+            </div>
+          </div>
+
+          <!-- الصف الثاني: البريد الإلكتروني (عرض أكبر) -->
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label">البريد الإلكتروني</label>
+              {{ form.email }}
+            </div>
+          </div>
+
+          <!-- الصف الثالث: كلمة المرور / تأكيدها / نوع الحساب -->
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label class="form-label">كلمة المرور</label>
+              {{ form.password1 }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">تأكيد كلمة المرور</label>
+              {{ form.password2 }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">نوع الحساب</label>
+              <select name="role" class="form-select">
+                <option value="AGENT">حساب فرعي</option>
+                <option value="ADMIN">حساب رئيسي</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between mt-4">
+            <a href="{% url 'user_list' %}" class="btn btn-secondary">
+              رجوع لقائمة المستخدمين
+            </a>
+            <button class="btn btn-primary">
+              حفظ المستخدم
+            </button>
+          </div>
+        </form>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
