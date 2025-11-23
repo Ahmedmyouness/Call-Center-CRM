@@ -16,7 +16,7 @@ SECRET_KEY = "django-insecure--pi5mcxz=k)y$q4(13$2db&srz47ovcibevnk_tin!-3d)yy+p
 
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [31.97.217.72', 'localhost']]
 
 
 # Application definition
